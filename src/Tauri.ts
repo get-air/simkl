@@ -1,5 +1,6 @@
-import { fetch as pluginHttpFetch, type ClientOptions } from "@tauri-apps/plugin-http"
+import type { ClientOptions } from "@tauri-apps/plugin-http"
 import { load } from "@tauri-apps/plugin-store"
+import { TauriHttpTransport } from "@get-air/http/tauri"
 import { Effect, Option, Schema } from "effect"
 import {
   Simkl,
@@ -39,12 +40,12 @@ export interface TauriSimklTransport {
 }
 
 /** Direct Tauri HTTP transport without caching. */
-export const tauriFetch: SimklFetch = (request) => pluginHttpFetch(request)
+export const tauriFetch: SimklFetch = new TauriHttpTransport().fetch
 
 export const makeTauriTransport = Effect.fn("SimklTauri.makeTransport")(function* (
   options: TauriSimklOptions = {},
 ): Effect.fn.Return<TauriSimklTransport, SimklTauriInitializationError> {
-  const network: SimklFetch = (request) => pluginHttpFetch(request, options.http)
+  const network: SimklFetch = new TauriHttpTransport(options.http).fetch
   const cacheOptions = typeof options.cache === "object" ? options.cache : {}
 
   if (options.cache !== true && typeof options.cache !== "object") {

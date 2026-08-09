@@ -1,6 +1,6 @@
 import { it } from "@effect/vitest"
 import { Effect } from "effect"
-import { SimklClient } from "../src/index.js"
+import { SimklClient } from "../src/effect.js"
 
 it.effect("calls the live Simkl API with environment-provided test credentials", () =>
   Effect.gen(function* () {

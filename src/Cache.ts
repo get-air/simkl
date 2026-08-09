@@ -1,4 +1,5 @@
 import { Effect, Either, Option, Schema } from "effect"
+import type { CacheStore as SharedCacheStore } from "@get-air/cache"
 import type { SimklFetch } from "./Client.js"
 
 const CachedResponse = Schema.Struct({
@@ -64,6 +65,31 @@ export interface SimklFetchCacheOptions {
   readonly shouldCache?: (request: Request, response: Option.Option<Response>) => boolean
   readonly onCacheError?: (error: SimklCacheOperationError) => void
 }
+
+export type SimklSharedCacheStore = SharedCacheStore
+
+const sharedStoreAdapter = (store: SharedCacheStore): SimklCacheStore => ({
+  get: async (key) => {
+    const entry = await store.get(key)
+    return entry === undefined ? undefined : JSON.parse(entry.value) as unknown
+  },
+  set: async (key, value) => {
+    const expiresAtMillis = typeof value === "object" && value !== null &&
+        "expiresAt" in value && typeof value.expiresAt === "number"
+      ? value.expiresAt
+      : undefined
+    await store.set(key, {
+      value: JSON.stringify(value),
+      ...(expiresAtMillis === undefined ? {} : { expiresAtMillis }),
+    })
+  },
+  delete: async (key) => {
+    await store.remove(key)
+    return true
+  },
+  clear: async () => undefined,
+  save: async () => undefined,
+})
 
 const PUBLIC_API_PATHS = [
   "/anime",
@@ -176,9 +202,10 @@ const cacheError = (
  */
 export const makeCachedFetch = (
   network: SimklFetch,
-  store: SimklCacheStore,
+  inputStore: SimklCacheStore | SharedCacheStore,
   options: SimklFetchCacheOptions = {},
 ): SimklFetch => {
+  const store = "remove" in inputStore ? sharedStoreAdapter(inputStore) : inputStore
   const defaultTtlMs = options.defaultTtlMs ?? 15 * 60 * 1_000
   const maxEntryCharacters = options.maxEntryCharacters ?? 5_000_000
   const shouldCache = options.shouldCache ?? defaultSimklCachePolicy

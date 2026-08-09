@@ -1,6 +1,12 @@
 import createClient, { type Client } from "openapi-fetch"
+import type { CacheStore } from "@get-air/cache"
+import type { HttpTransport, HttpTransportFunction } from "@get-air/http"
 import { Config, Effect, Layer, Option, Redacted, Schema } from "effect"
-import type { SimklCacheControl } from "./Cache.js"
+import {
+  makeCachedFetch,
+  type SimklCacheControl,
+  type SimklFetchCacheOptions,
+} from "./Cache.js"
 import type { SimklEndpoints } from "./Endpoints.js"
 import {
   SimklClientIdRejectedError,
@@ -59,7 +65,7 @@ const CoreConfig = Schema.Struct({
   appVersion: SimklAppVersion,
 })
 
-export type SimklFetch = (input: Request) => Promise<Response>
+export type SimklFetch = HttpTransportFunction
 
 export interface SimklClientConfigInput {
   readonly clientId: string
@@ -67,6 +73,9 @@ export interface SimklClientConfigInput {
   readonly appVersion: string
   readonly accessToken?: Redacted.Redacted<string>
   readonly fetch?: SimklFetch
+  readonly transport?: HttpTransport
+  readonly cache?: CacheStore
+  readonly cacheOptions?: SimklFetchCacheOptions
   readonly apiUrl?: string
   readonly authUrl?: string
   readonly dataUrl?: string
@@ -112,7 +121,15 @@ const normalizeConfig = Effect.fn("SimklClient.normalizeConfig")(function* (
   return {
     ...core,
     accessToken: Option.fromNullable(input.accessToken),
-    fetch: Option.fromNullable(input.fetch),
+    fetch: Option.fromNullable(
+      input.cache === undefined
+        ? input.transport?.fetch ?? input.fetch
+        : makeCachedFetch(
+            input.transport?.fetch ?? input.fetch ?? ((request) => globalThis.fetch(request)),
+            input.cache,
+            input.cacheOptions,
+          ),
+    ),
     apiUrl: input.apiUrl ?? API_URL,
     authUrl: input.authUrl ?? AUTH_URL,
     dataUrl: input.dataUrl ?? DATA_URL,

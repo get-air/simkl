@@ -9,7 +9,7 @@ import {
   SimklRateLimitExceededError,
   SimklServiceUnavailableError,
   SimklTransportError,
-} from "../src/index.js"
+} from "../src/effect.js"
 
 const baseConfig = {
   clientId: "test-client-id",

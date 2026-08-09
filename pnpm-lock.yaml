@@ -4,10 +4,20 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@get-air/cache': github:get-air/cache#441041559fbd2455cad9c0aeff3c7a35e0544982
+  '@get-air/http': github:get-air/http#20b0c9ecaea087068894c1591e5f09ca1753f5d5
+
 importers:
 
   .:
     dependencies:
+      '@get-air/cache':
+        specifier: github:get-air/cache#441041559fbd2455cad9c0aeff3c7a35e0544982
+        version: https://codeload.github.com/get-air/cache/tar.gz/441041559fbd2455cad9c0aeff3c7a35e0544982(@tauri-apps/plugin-store@2.4.4)
+      '@get-air/http':
+        specifier: github:get-air/http#20b0c9ecaea087068894c1591e5f09ca1753f5d5
+        version: https://codeload.github.com/get-air/http/tar.gz/20b0c9ecaea087068894c1591e5f09ca1753f5d5(@tauri-apps/plugin-http@2.5.9)
       effect:
         specifier: ^3.22.1
         version: 3.22.1
@@ -215,6 +225,26 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@get-air/cache@https://codeload.github.com/get-air/cache/tar.gz/441041559fbd2455cad9c0aeff3c7a35e0544982':
+    resolution: {gitHosted: true, integrity: sha512-vM7B1Ey2EF7hoNAgulUvSfCgBTiVXcJJ5aMzCe4RUsdk5DpHNMn1tiLtRhYnXKQvNKnvkgoKvpZ1fZsZipOX4Q==, tarball: https://codeload.github.com/get-air/cache/tar.gz/441041559fbd2455cad9c0aeff3c7a35e0544982}
+    version: 0.1.0
+    engines: {node: '>=20.19'}
+    peerDependencies:
+      '@tauri-apps/plugin-store': ^2.4.4
+    peerDependenciesMeta:
+      '@tauri-apps/plugin-store':
+        optional: true
+
+  '@get-air/http@https://codeload.github.com/get-air/http/tar.gz/20b0c9ecaea087068894c1591e5f09ca1753f5d5':
+    resolution: {gitHosted: true, integrity: sha512-Q5NmqWwGcEDkvgp39Gqv1ss87yAq9lqseQWwoIAaRRiTSVWjiLpa3rr9TSqWZ34KdnF+Ug9o5YaaKbeP0Z0i2g==, tarball: https://codeload.github.com/get-air/http/tar.gz/20b0c9ecaea087068894c1591e5f09ca1753f5d5}
+    version: 0.1.0
+    engines: {node: '>=20.19'}
+    peerDependencies:
+      '@tauri-apps/plugin-http': ^2.5.9
+    peerDependenciesMeta:
+      '@tauri-apps/plugin-http':
+        optional: true
 
   '@jridgewell/sourcemap-codec@1.5.5':
     resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==}
@@ -841,6 +871,18 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.1':
     optional: true
+
+  '@get-air/cache@https://codeload.github.com/get-air/cache/tar.gz/441041559fbd2455cad9c0aeff3c7a35e0544982(@tauri-apps/plugin-store@2.4.4)':
+    dependencies:
+      effect: 3.22.1
+    optionalDependencies:
+      '@tauri-apps/plugin-store': 2.4.4
+
+  '@get-air/http@https://codeload.github.com/get-air/http/tar.gz/20b0c9ecaea087068894c1591e5f09ca1753f5d5(@tauri-apps/plugin-http@2.5.9)':
+    dependencies:
+      effect: 3.22.1
+    optionalDependencies:
+      '@tauri-apps/plugin-http': 2.5.9
 
   '@jridgewell/sourcemap-codec@1.5.5': {}
 

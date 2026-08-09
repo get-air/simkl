@@ -1,66 +1,31 @@
+export { Simkl } from "./PromiseClient.js"
 export {
-  SimklAppName,
-  SimklAppVersion,
-  Simkl,
-  SimklClient,
-  SimklClientId,
-  makeSimklClient,
-  type SimklClientConfigInput,
-  type SimklClientShape,
-  type SimklFetch,
-} from "./Client.js"
-export {
-  SimklCacheOperationError,
-  SimklPersistentCache,
-  defaultSimklCachePolicy,
-  makeCachedFetch,
-  type SimklCacheControl,
-  type SimklCacheStore,
-  type SimklFetchCacheOptions,
-} from "./Cache.js"
-export { endpointCatalog, flattenEndpointCatalog } from "./Endpoints.js"
-export {
-  SimklClientIdRejectedError,
-  type SimklClientError,
-  SimklBadGatewayError,
-  SimklConflictError,
-  SimklConfigurationError,
-  SimklForbiddenError,
-  SimklInvalidRequestError,
-  SimklNotFoundError,
-  SimklRateLimitExceededError,
-  SimklServerError,
-  SimklServiceUnavailableError,
-  SimklTransportError,
-  SimklUnauthorizedError,
-  SimklUnexpectedResponseError,
-} from "./Errors.js"
-export {
-  EpisodeImageSize,
-  FanartSize,
-  PosterFallback,
-  PosterSize,
   episodeImageUrl,
   fanartUrl,
   posterFallbackUrl,
   posterUrl,
+  type EpisodeImageSize,
+  type FanartSize,
+  type PosterFallback,
+  type PosterSize,
   type SimklImageOptions,
-} from "./Images.js"
+} from "./PromiseImages.js"
+export { makePkcePair, type PkcePair } from "./PromisePkce.js"
 export {
-  PkceChallenge,
-  PkcePair,
-  PkceVerifier,
-  SimklPkceGenerationError,
-  makePkcePair,
-} from "./Pkce.js"
-export {
+  isSimklError,
+  simklErrorTags,
+  type SimklError,
+  type SimklErrorTag,
+  type SimklOptions,
   type SimklPagination,
+  type SimklPromiseEndpoint,
+  type SimklPromiseEndpoints,
+  type SimklPromiseRequestMethod,
   type SimklRateLimit,
   type SimklRedirectResponse,
   type SimklResponse,
-} from "./Response.js"
+} from "./PromiseTypes.js"
 export type {
-  SimklEndpoint,
   SimklMethod,
   SimklPath,
   SimklPaths,

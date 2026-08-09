@@ -7,7 +7,7 @@ import {
   makePkcePair,
   posterFallbackUrl,
   posterUrl,
-} from "../src/index.js"
+} from "../src/effect.js"
 
 describe("Simkl image URLs", () => {
   it("builds documented poster, fanart, and episode image URLs", () => {

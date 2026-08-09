@@ -2,7 +2,7 @@
   "name": "@get-air/simkl",
   "version": "0.1.0",
   "packageManager": "pnpm@11.16.0",
-  "description": "Effect-native, fully typed client for the Simkl API",
+  "description": "Promise and Effect APIs for the fully typed Simkl API client",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -15,11 +15,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./effect": {
+      "types": "./dist/effect.d.ts",
+      "import": "./dist/effect.js"
+    },
     "./openapi": {
       "types": "./dist/generated/openapi.d.ts",
       "import": "./dist/generated/openapi.js"
     },
     "./tauri": {
+      "types": "./dist/Tauri.d.ts",
+      "import": "./dist/Tauri.js"
+    },
+    "./effect/tauri": {
       "types": "./dist/Tauri.d.ts",
       "import": "./dist/Tauri.js"
     },
@@ -36,6 +44,8 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
+    "@get-air/cache": "^0.1.0",
+    "@get-air/http": "^0.1.0",
     "effect": "^3.22.1",
     "openapi-fetch": "^0.17.0",
     "openapi-typescript-helpers": "0.1.0"

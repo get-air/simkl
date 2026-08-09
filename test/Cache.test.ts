@@ -5,7 +5,7 @@ import {
   Simkl,
   SimklPersistentCache,
   type SimklCacheStore,
-} from "../src/index.js"
+} from "../src/effect.js"
 
 class TestStore implements SimklCacheStore {
   readonly values = new Map<string, unknown>()

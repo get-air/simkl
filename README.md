@@ -3,20 +3,56 @@
 [![CI](https://github.com/get-air/simkl/actions/workflows/ci.yml/badge.svg)](https://github.com/get-air/simkl/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@get-air/simkl.svg)](https://www.npmjs.com/package/@get-air/simkl)
 
-An Effect-native TypeScript client for the complete [Simkl API](https://api.simkl.org/).
+A fully typed TypeScript client for the complete [Simkl API](https://api.simkl.org/). The default API uses ordinary Promises and JavaScript values. Effect applications get the same implementation, with typed errors and Layers, from `@get-air/simkl/effect`.
 
 - All 49 operations from Simkl's OpenAPI 3.1 document, grouped by domain.
 - Fully inferred path, query, header, body, and response types.
 - OAuth 2.0, PKCE, and PIN/device authentication flows.
 - Automatic app identity and optional bearer-token injection.
 - Automatic routing between `api.simkl.com`, `simkl.com`, and the `data.simkl.in` CDN.
-- Typed Effect errors for transport, validation, auth, not-found, client-ID, rate-limit, and unexpected-response failures.
+- Tagged errors for Promise users and typed Effect errors for Effect users.
 - Pagination and rate-limit response metadata.
 - Manual redirect preservation for `/redirect` and image redirect endpoints.
 - Simkl poster, fanart, episode-image, and fallback URL helpers.
 - Direct object-oriented construction and first-class Tauri v2 transport/caching adapters.
 
 ## Install
+
+```sh
+pnpm add @get-air/simkl
+```
+
+## Promise API
+
+The root import does not require callers to import or understand Effect:
+
+```ts
+import { Simkl, isSimklError } from "@get-air/simkl"
+
+const simkl = await Simkl.make({
+  clientId: "your-client-id",
+  appName: "my-app",
+  appVersion: "1.0.0",
+  accessToken: "the-user-access-token",
+})
+
+try {
+  const movie = await simkl.movies.details({
+    params: { path: { id: "5392" } },
+  })
+  console.log(movie.data.title, movie.rateLimit.remaining)
+} catch (error) {
+  if (isSimklError(error)) {
+    console.error(error._tag, error.message)
+  }
+}
+```
+
+Promise responses use normal optional values for pagination, rate limits, and redirect locations.
+
+## Effect API
+
+Install Effect directly when using the Effect entrypoint:
 
 ```sh
 pnpm add @get-air/simkl effect
@@ -26,7 +62,7 @@ pnpm add @get-air/simkl effect
 
 ```ts
 import { Effect, Redacted } from "effect"
-import { SimklClient } from "@get-air/simkl"
+import { SimklClient } from "@get-air/simkl/effect"
 
 const SimklLive = SimklClient.Default({
   clientId: "your-client-id",
@@ -51,13 +87,13 @@ Effect.runPromise(program.pipe(Effect.provide(SimklLive)))
 
 `client_id`, `app-name`, `app-version`, and `User-Agent` are injected automatically. Pass an `accessToken` to add the bearer header to API requests. Values supplied to `Redacted` are not included in logs or error rendering.
 
-## Direct object-oriented client
+### Direct Effect client
 
 When a Layer is unnecessary, construct a class instance inside an Effect. Every network operation still returns an `Effect`:
 
 ```ts
 import { Effect } from "effect"
-import { Simkl } from "@get-air/simkl"
+import { Simkl } from "@get-air/simkl/effect"
 
 const program = Effect.gen(function* () {
   const simkl = yield* Simkl.make({
@@ -73,6 +109,20 @@ const program = Effect.gen(function* () {
 
 `fetch` accepts any `(Request) => Promise<Response>` implementation. Browser fetch, Tauri HTTP, test doubles, proxy transports, and cached transports all use the same seam.
 
+Air applications can pass their shared `@get-air/http` transport and `@get-air/cache` store directly:
+
+```ts
+const simkl = await Simkl.make({
+  clientId,
+  appName,
+  appVersion,
+  transport,
+  cache,
+})
+```
+
+The shared cache adapter preserves Simkl's safe default policy: only public GET resources are cached, and configured addon/user credentials are never included in cache keys.
+
 ## Tauri v2
 
 Install the optional plugins in the consuming Tauri application:
@@ -87,7 +137,7 @@ Then create a Rust-backed client with optional persistent caching:
 
 ```ts
 import { Effect, Option } from "effect"
-import { makeTauriSimkl } from "@get-air/simkl/tauri"
+import { makeTauriSimkl } from "@get-air/simkl/effect/tauri"
 
 const program = Effect.gen(function* () {
   const simkl = yield* makeTauriSimkl(
@@ -147,7 +197,7 @@ tauri-plugin-http = { version = "2", features = ["unsafe-headers"] }
 If persistent caching is not wanted, pass the plugin transport directly:
 
 ```ts
-import { tauriFetch } from "@get-air/simkl/tauri"
+import { tauriFetch } from "@get-air/simkl/effect/tauri"
 
 const simkl = yield* Simkl.make({
   clientId,
@@ -265,11 +315,10 @@ Successful responses expose parsed `pagination` and `rateLimit` metadata as Effe
 Image helpers follow Simkl's recommended `wsrv.nl` proxy, size suffixes, quality 90, and documented fallbacks:
 
 ```ts
-import { Option } from "effect"
 import { fanartUrl, posterUrl } from "@get-air/simkl"
 
-const poster = posterUrl(Option.fromNullable(movie.poster), "c")
-const hero = fanartUrl(Option.fromNullable(movie.fanart), "medium")
+const poster = posterUrl(movie.poster, "c")
+const hero = fanartUrl(movie.fanart, "medium")
 ```
 
 ## Regenerate from OpenAPI
