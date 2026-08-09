@@ -6,5 +6,6 @@
 - Use published package versions for any `@get-air/*` dependencies; never use `workspace:` links.
 - This library uses Effect. Follow current [Effect documentation](https://www.effect.website/) and the local `effect-best-practices` skill.
 - `act` is installed locally. Run `pnpm ci:act` to execute the GitHub Actions CI job before pushing workflow or build changes.
+- If Docker access is unavailable on this machine, start `podman.socket` and set `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock` for the `act` command.
 - Maintain this repository's own CI and npm trusted-publishing workflows. CI must type-check, test, build, and inspect the package tarball.
 - npm releases use GitHub Actions OIDC with provenance. Do not add a long-lived `NPM_TOKEN` after trusted publishing is configured.
