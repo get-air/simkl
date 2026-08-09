@@ -1,0 +1,10 @@
+# `@get-air/simkl` repository guidance
+
+- This repository contains exactly one publishable package: `@get-air/simkl`.
+- Keep it independent. Do not add a `packages/` directory, sibling workspace packages, or unrelated Get Air packages.
+- `pnpm-workspace.yaml` is intentionally constrained to `packages: ["."]`; it exists only to hold pnpm's dependency-build allowlist and must never include another package path.
+- Use published package versions for any `@get-air/*` dependencies; never use `workspace:` links.
+- This library uses Effect. Follow current [Effect documentation](https://www.effect.website/) and the local `effect-best-practices` skill.
+- `act` is installed locally. Run `pnpm ci:act` to execute the GitHub Actions CI job before pushing workflow or build changes.
+- Maintain this repository's own CI and npm trusted-publishing workflows. CI must type-check, test, build, and inspect the package tarball.
+- npm releases use GitHub Actions OIDC with provenance. Do not add a long-lived `NPM_TOKEN` after trusted publishing is configured.
