@@ -1,125 +1,79 @@
 import { Option, Schema } from "effect"
 
+const REQUEST_ERROR_FIELDS = {
+  method: Schema.String,
+  path: Schema.String,
+  message: Schema.String,
+}
+const RESPONSE_ERROR_FIELDS = { ...REQUEST_ERROR_FIELDS, body: Schema.Unknown }
+
 export class SimklTransportError extends Schema.TaggedError<SimklTransportError>()(
   "SimklTransportError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-  },
+  REQUEST_ERROR_FIELDS,
 ) {}
 
 export class SimklInvalidRequestError extends Schema.TaggedError<SimklInvalidRequestError>()(
   "SimklInvalidRequestError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-    body: Schema.Unknown,
-  },
+  RESPONSE_ERROR_FIELDS,
 ) {}
 
 export class SimklUnauthorizedError extends Schema.TaggedError<SimklUnauthorizedError>()(
   "SimklUnauthorizedError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-    body: Schema.Unknown,
-  },
+  RESPONSE_ERROR_FIELDS,
 ) {}
 
 export class SimklForbiddenError extends Schema.TaggedError<SimklForbiddenError>()(
   "SimklForbiddenError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-    body: Schema.Unknown,
-  },
+  RESPONSE_ERROR_FIELDS,
 ) {}
 
 export class SimklNotFoundError extends Schema.TaggedError<SimklNotFoundError>()(
   "SimklNotFoundError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-    body: Schema.Unknown,
-  },
+  RESPONSE_ERROR_FIELDS,
 ) {}
 
 export class SimklClientIdRejectedError extends Schema.TaggedError<SimklClientIdRejectedError>()(
   "SimklClientIdRejectedError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-    body: Schema.Unknown,
-  },
+  RESPONSE_ERROR_FIELDS,
 ) {}
 
 export class SimklConflictError extends Schema.TaggedError<SimklConflictError>()(
   "SimklConflictError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-    body: Schema.Unknown,
-  },
+  RESPONSE_ERROR_FIELDS,
 ) {}
 
 export class SimklRateLimitExceededError extends Schema.TaggedError<SimklRateLimitExceededError>()(
   "SimklRateLimitExceededError",
   {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
+    ...RESPONSE_ERROR_FIELDS,
     retryAfterSeconds: Schema.Option(Schema.Number),
     resetAtEpochSeconds: Schema.Option(Schema.Number),
-    body: Schema.Unknown,
   },
 ) {}
 
 export class SimklUnexpectedResponseError extends Schema.TaggedError<SimklUnexpectedResponseError>()(
   "SimklUnexpectedResponseError",
   {
-    method: Schema.String,
-    path: Schema.String,
+    ...RESPONSE_ERROR_FIELDS,
     status: Schema.Number,
-    message: Schema.String,
-    body: Schema.Unknown,
   },
 ) {}
 
 export class SimklServerError extends Schema.TaggedError<SimklServerError>()(
   "SimklServerError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-    body: Schema.Unknown,
-  },
+  RESPONSE_ERROR_FIELDS,
 ) {}
 
 export class SimklBadGatewayError extends Schema.TaggedError<SimklBadGatewayError>()(
   "SimklBadGatewayError",
-  {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
-    body: Schema.Unknown,
-  },
+  RESPONSE_ERROR_FIELDS,
 ) {}
 
 export class SimklServiceUnavailableError extends Schema.TaggedError<SimklServiceUnavailableError>()(
   "SimklServiceUnavailableError",
   {
-    method: Schema.String,
-    path: Schema.String,
-    message: Schema.String,
+    ...RESPONSE_ERROR_FIELDS,
     retryAfterSeconds: Schema.Option(Schema.Number),
-    body: Schema.Unknown,
   },
 ) {}
 

@@ -145,6 +145,26 @@ const requestMessage = (body: unknown, fallback: string): string => {
   return fallback
 }
 
+interface ResponseErrorFields {
+  readonly method: string
+  readonly path: string
+  readonly message: string
+  readonly body: unknown
+}
+type ResponseErrorConstructor = new (fields: ResponseErrorFields) => SimklClientError
+const RESPONSE_ERRORS: Readonly<
+  Record<number, readonly [ResponseErrorConstructor, string]>
+> = {
+  400: [SimklInvalidRequestError, "Simkl rejected the request"],
+  401: [SimklUnauthorizedError, "A valid Simkl access token is required"],
+  403: [SimklForbiddenError, "The Simkl token cannot perform this operation"],
+  404: [SimklNotFoundError, "The requested Simkl resource was not found"],
+  409: [SimklConflictError, "The Simkl resource conflicts with this request"],
+  412: [SimklClientIdRejectedError, "Simkl rejected the client ID"],
+  500: [SimklServerError, "Simkl encountered an internal error"],
+  502: [SimklBadGatewayError, "Simkl is temporarily unreachable"],
+}
+
 const failResponse = (
   method: SimklMethod,
   path: string,
@@ -152,103 +172,35 @@ const failResponse = (
   body: unknown,
 ): Effect.Effect<never, SimklClientError> => {
   const context = { method: method.toUpperCase(), path }
-
-  switch (response.status) {
-    case 400:
-      return Effect.fail(
-        new SimklInvalidRequestError({
-          ...context,
-          message: requestMessage(body, "Simkl rejected the request"),
-          body,
-        }),
-      )
-    case 401:
-      return Effect.fail(
-        new SimklUnauthorizedError({
-          ...context,
-          message: requestMessage(body, "A valid Simkl access token is required"),
-          body,
-        }),
-      )
-    case 403:
-      return Effect.fail(
-        new SimklForbiddenError({
-          ...context,
-          message: requestMessage(body, "The Simkl token cannot perform this operation"),
-          body,
-        }),
-      )
-    case 404:
-      return Effect.fail(
-        new SimklNotFoundError({
-          ...context,
-          message: requestMessage(body, "The requested Simkl resource was not found"),
-          body,
-        }),
-      )
-    case 412:
-      return Effect.fail(
-        new SimklClientIdRejectedError({
-          ...context,
-          message: requestMessage(body, "Simkl rejected the client ID"),
-          body,
-        }),
-      )
-    case 409:
-      return Effect.fail(
-        new SimklConflictError({
-          ...context,
-          message: requestMessage(body, "The Simkl resource conflicts with this request"),
-          body,
-        }),
-      )
-    case 429: {
-      const rateLimit = readRateLimit(response.headers)
-      return Effect.fail(
-        new SimklRateLimitExceededError({
-          ...context,
-          message: requestMessage(body, "The Simkl rate limit was exceeded"),
-          retryAfterSeconds: rateLimit.retryAfterSeconds,
-          resetAtEpochSeconds: rateLimit.resetAtEpochSeconds,
-          body,
-        }),
-      )
-    }
-    case 500:
-      return Effect.fail(
-        new SimklServerError({
-          ...context,
-          message: requestMessage(body, "Simkl encountered an internal error"),
-          body,
-        }),
-      )
-    case 502:
-      return Effect.fail(
-        new SimklBadGatewayError({
-          ...context,
-          message: requestMessage(body, "Simkl is temporarily unreachable"),
-          body,
-        }),
-      )
-    case 503:
-      return Effect.fail(
-        new SimklServiceUnavailableError({
-          ...context,
-          message: requestMessage(body, "Simkl is temporarily unavailable"),
-          retryAfterSeconds: readRateLimit(response.headers).retryAfterSeconds,
-          body,
-        }),
-      )
-    default:
-      return Effect.fail(
-        new SimklUnexpectedResponseError({
-          ...context,
-          status: response.status,
-          message: requestMessage(body, `Unexpected Simkl response: HTTP ${response.status}`),
-          body,
-        }),
-      )
+  const known = RESPONSE_ERRORS[response.status]
+  if (known !== undefined) {
+    const [ErrorType, fallback] = known
+    return Effect.fail(new ErrorType({ ...context, message: requestMessage(body, fallback), body }))
   }
+  if (response.status === 429) {
+    const rateLimit = readRateLimit(response.headers)
+    return Effect.fail(new SimklRateLimitExceededError({
+      ...context,
+      message: requestMessage(body, "The Simkl rate limit was exceeded"),
+      retryAfterSeconds: rateLimit.retryAfterSeconds,
+      resetAtEpochSeconds: rateLimit.resetAtEpochSeconds,
+      body,
+    }))
+  }
+  if (response.status === 503) {
+    return Effect.fail(new SimklServiceUnavailableError({
+      ...context,
+      message: requestMessage(body, "Simkl is temporarily unavailable"),
+      retryAfterSeconds: readRateLimit(response.headers).retryAfterSeconds,
+      body,
+    }))
+  }
+  return Effect.fail(new SimklUnexpectedResponseError({
+    ...context,
+    status: response.status,
+    message: requestMessage(body, `Unexpected Simkl response: HTTP ${response.status}`),
+    body,
+  }))
 }
 
 const middleware = (
@@ -497,7 +449,6 @@ export class Simkl {
 }
 
 export class SimklClient extends Effect.Service<SimklClient>()("@get-air/simkl/SimklClient", {
-  accessors: true,
   effect: makeSimklClient,
 }) {
   static readonly layerConfig = Layer.unwrapEffect(

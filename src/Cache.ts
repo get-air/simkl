@@ -227,14 +227,9 @@ export const makeCachedFetch = (
       try {
         const stored = await store.get(key)
         const decoded = Schema.decodeUnknownEither(CachedResponse)(stored)
-        const cached = Either.match(decoded, {
-          onLeft: () => Option.none<CachedResponse>(),
-          onRight: Option.some,
-        })
-
-        if (Option.isSome(cached)) {
-          if (cached.value.expiresAt > Date.now()) {
-            return responseFromCache(cached.value)
+        if (Either.isRight(decoded)) {
+          if (decoded.right.expiresAt > Date.now()) {
+            return responseFromCache(decoded.right)
           }
           await store.delete(key)
         }
@@ -271,7 +266,7 @@ export const makeCachedFetch = (
 
     inFlight.set(key, operation)
     try {
-      return (await operation).clone()
+      return await operation
     } finally {
       inFlight.delete(key)
     }
